@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Estatísticas de Jogos</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --cor-primaria: #0288d1;
+      --cor-secundaria: #b3e5fc;
+      --cor-texto: #263238;
+      --cor-fundo: #e1f5fe;
+      --cor-card: #ffffff;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Outfit', sans-serif;
+      background-color: var(--cor-fundo);
+      color: var(--cor-texto);
+    }
+
+    header {
+      background: linear-gradient(90deg, #0288d1, #26c6da);
+      color: white;
+      padding: 30px 0;
+      text-align: center;
+      box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+    }
+
+    header h1 {
+      font-size: 40px;
+      font-weight: 700;
+    }
+
+    header p {
+      font-size: 18px;
+      margin-top: 5px;
+      font-weight: 400;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 40px auto;
+      padding: 20px;
+    }
+
+    h2#titulo {
+      text-align: center;
+      font-size: 28px;
+      margin-bottom: 30px;
+      color: #01579b;
+    }
+
+    #lista-jogos {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+    }
+
+    .jogo {
+      background-color: var(--cor-card);
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+      transition: transform 0.2s ease;
+    }
+
+    .jogo:hover {
+      transform: translateY(-5px);
+    }
+
+    .jogo strong {
+      font-size: 20px;
+      color: var(--cor-primaria);
+    }
+
+    canvas {
+      margin: 50px auto 20px;
+      display: block;
+      max-width: 100%;
+      background-color: #ffffff;
+      border-radius: 12px;
+      padding: 20px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+    }
+    
+    @media (max-width: 600px) {
+      header h1 {
+        font-size: 32px;
+      }
+
+      h2#titulo {
+        font-size: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <h1>Estatísticas de Jogos</h1>
+    <p>Jogos mais populares com dados em tempo real</p>
+  </header>
+
+  <main>
+    <h2 id="titulo">Carregando dados...</h2>
+    <div id="lista-jogos"></div>
+    <canvas id="graficoJogos" width="800" height="400"></canvas>
+  </main>
+
+  <script>
+
+    const dadosPorAno = {
+      2023: [
+        { nome: 'Elden Ring', votos: 90, horasJogadas: 5000 },
+        { nome: 'God of War Ragnarok', votos: 85, horasJogadas: 4600 },
+        { nome: 'Stray', votos: 70, horasJogadas: 2400 }
+      ],
+      2024: [
+        { nome: 'Baldur\'s Gate 3', votos: 95, horasJogadas: 7000 },
+        { nome: 'Starfield', votos: 80, horasJogadas: 6000 },
+        { nome: 'Alan Wake 2', votos: 75, horasJogadas: 3000 }
+      ],
+      2025: [
+        { nome: 'Hollow Knight: Silksong', votos: 88, horasJogadas: 4000 },
+        { nome: 'The Last of Us Part I', votos: 92, horasJogadas: 5200 },
+        { nome: 'Fortnite', votos: 85, horasJogadas: 6500 }
+      ]
+    };
+
+    let grafico = null;
+
+    function atualizarInterface() {
+      const agora = new Date();
+      const anoAtual = agora.getFullYear();
+
+      const dadosAno = dadosPorAno[anoAtual] || [];
+
+      document.getElementById('titulo').innerText = `Jogos em Destaque do Ano ${anoAtual}`;
+
+      const lista = document.getElementById('lista-jogos');
+      lista.innerHTML = '';
+
+      const nomes = [];
+      const votos = [];
+      const horas = [];
+
+      dadosAno.forEach(jogo => {
+        const div = document.createElement('div');
+        div.className = 'jogo';
+        div.innerHTML = `
+          <strong>${jogo.nome}</strong><br/>
+          <span>Votos: ${jogo.votos}</span><br/>
+          <span>Horas Jogadas: ${jogo.horasJogadas.toLocaleString()}</span>
+        `;
+        lista.appendChild(div);
+
+        nomes.push(jogo.nome);
+        votos.push(jogo.votos);
+        horas.push(jogo.horasJogadas);
+      });
+
+      const ctx = document.getElementById('graficoJogos').getContext('2d');
+      if (grafico) grafico.destroy();
+
+      grafico = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: nomes,
+          datasets: [
+            {
+              label: 'Votos',
+              data: votos,
+              backgroundColor: '#0288d1'
+            },
+            {
+              label: 'Horas Jogadas',
+              data: horas,
+              backgroundColor: '#26a69a'
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          scales: {
+            y: {
+              beginAtZero: true
+            }
+          }
+        }
+      });
+    }
+    atualizarInterface();
+    setInterval(atualizarInterface, 3600000);
+  </script>
+</body>
+</html>
